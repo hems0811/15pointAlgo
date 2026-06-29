@@ -1,0 +1,43 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>15-Point VOT Eligibility Assessment Tool</title>
+<style>
+body{font-family:Arial;padding:20px;background:#f4f7f6}.container{max-width:760px;margin:auto;background:#fff;padding:20px;border-radius:10px}
+.group{margin:12px 0}label{display:block;font-weight:bold;margin-bottom:4px}select{width:100%;padding:10px}
+.alt{display:none;margin:8px 0 0 15px;padding:10px;background:#fff3cd;border-left:4px solid #ffc107}
+button{width:100%;padding:14px;margin-top:20px}#banner,#summary{display:none;padding:15px;margin-top:15px;border-radius:8px}.green{background:#d4edda}.yellow{background:#fff3cd}.red{background:#f8d7da}
+</style></head><body><div class=container><h2>15-Point VOT Eligibility Assessment Tool</h2>
+<div id="qs"></div><button onclick="evalTool()">Evaluate</button><div id=summary></div><div id=banner></div></div>
+<script>
+const qs=[
+["Is the patient ≥18 years old?","Does the patient have a designated/committed guardian?"],
+["Has the patient completed minimum 2 weeks of intensive phase?"],["Does the patient have >30 days of therapy remaining?"],["Is the patient's current medication regimen entirely oral administration?"],["Is the patient free from any severe clinical complications?"],
+["Is the patient independently able to unlock a device, navigate an application interface, record clear video, and digitally report side effects?","Does the patient have an appointed family member who is tech literate?"],
+["Does the patient possess or have daily access to a smartphone equipped with a functional camera?"],
+["Does the patient have steady daily access to Wi‑Fi or sufficient mobile data?"],
+["Does the patient understand and converse in English/Malay?"],
+["Has the patient demonstrated an acceptable level of medication adherence during the initial DOT phase?","Is the patient starting TB treatment today?","Is the patient a recurrent TB patient?"],
+["Is the patient dealing with unmanaged psychiatric conditions/substance abuse?"],["Does the patient actively want to enrol in VOT programme?"],["Does the clinical team agree the patient does NOT require intensive face‑to‑face support?"],
+["Would the patient benefit from VOT because of difficulties attending regular DOT visits?"],
+["Would VOT improve adherence by accommodating employment/educational commitments?"]];
+const c=document.getElementById("qs");
+qs.forEach((q,i)=>{let h=`<div class=group><label>${i+1}. ${q[0]}</label><select id=q${i+1} onchange="tog(${i+1})"><option></option><option value=yes>Yes</option><option value=no>No</option></select>`;
+if(q.length>1){h+=`<div class=alt id=a${i+1}>`;for(let j=1;j<q.length;j++)h+=`<label>${q[j]}</label><select id=q${i+1}_${j}><option></option><option value=yes>Yes</option><option value=no>No</option></select>`;h+='</div>';}
+h+='</div>';c.insertAdjacentHTML("beforeend",h);});
+function tog(n){let d=document.getElementById("a"+n);if(d)d.style.display=document.getElementById("q"+n).value=="no"?"block":"none";}
+function evalTool(){
+let ans={},yes=0;
+for(let i=1;i<=15;i++){let v=document.getElementById("q"+i).value;if(!v){alert("Answer all main questions");return;}ans[i]=v;if(v=="yes")yes++;}
+let status="HIGHLY ELIGIBLE",cls="green",reason=[];
+if(ans[10]=="no"){
+ let a1=document.getElementById("q10_1").value,a2=document.getElementById("q10_2").value;
+ if(a2=="yes"){status="DO NOT PROCEED WITH VOT";cls="red";reason.push("Recurrent TB");}
+ else if(a1=="yes"){status="CONDITIONAL VOT";cls="yellow";reason.push("Starting treatment today – close monitoring");}
+}
+if(ans[1]=="no"&&document.getElementById("q1_1").value!="yes"){status="DO NOT PROCEED WITH VOT";cls="red";}
+if(ans[6]=="no"&&document.getElementById("q6_1").value!="yes"){status="DO NOT PROCEED WITH VOT";cls="red";}
+if(ans[11]=="yes"){status="DO NOT PROCEED WITH VOT";cls="red";}
+if(status=="HIGHLY ELIGIBLE"&&(ans[14]=="yes"||ans[15]=="yes"))reason.push("Additional VOT benefit identified");
+summary.style.display="block";summary.innerHTML=`<b>Score:</b> ${yes}/15`;
+banner.style.display="block";banner.className=cls;banner.innerHTML=cls=="green"?"🟢 Highly Eligible for VOT. Proceed with onboarding.":cls=="yellow"?"🟡 Conditional VOT. Close monitoring by healthcare professional/family.":"🔴 Do not proceed with VOT. Continue DOT.";
+}
+</script></body></html>
